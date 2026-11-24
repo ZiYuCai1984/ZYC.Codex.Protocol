@@ -11,6 +11,10 @@ public class AppToolConfig
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<AppToolApproval?> ApprovalMode { get; set; }
 
+    [JsonPropertyName("approvals_reviewer")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<ApprovalsReviewer?> ApprovalsReviewer { get; set; }
+
     [JsonPropertyName("enabled")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<bool?> Enabled { get; set; }

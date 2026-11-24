@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace ZYC.Codex.Protocol;
 
 /// <summary>
-///     A frame holds one or more payloads, at most one per channel. They share one ID, observation time, and seal. V1 requires its only channel, `voice_transcript`.
+///     A frame holds one or more payloads, at most one per channel. They share one ID, observation time, and seal. Currently, `voice_transcript` is required.
 /// </summary>
 public class ThreadRealtimeFrameChannels
 {

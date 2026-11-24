@@ -24,6 +24,8 @@ public class CodexErrorInfoJsonConverter : JsonConverter<CodexErrorInfo>
                 // The schema's open anyOf branch also accepts this value.
             }
         }
+        if (root.ValueKind == JsonValueKind.String && root.GetString() == "apiKeySpendLimitExceeded")
+            return new CodexErrorInfoApiKeySpendLimitExceeded();
         if (root.ValueKind == JsonValueKind.String && root.GetString() == "badRequest")
             return new CodexErrorInfoBadRequest();
         if (root.ValueKind == JsonValueKind.String && root.GetString() == "bioPolicy")
@@ -53,10 +55,14 @@ public class CodexErrorInfoJsonConverter : JsonConverter<CodexErrorInfo>
             return new CodexErrorInfoMisalignmentPolicyViolation();
         if (root.ValueKind == JsonValueKind.String && root.GetString() == "modelNotFound")
             return new CodexErrorInfoModelNotFound();
+        if (root.ValueKind == JsonValueKind.String && root.GetString() == "organizationSpendLimitExceeded")
+            return new CodexErrorInfoOrganizationSpendLimitExceeded();
         if (root.ValueKind == JsonValueKind.String && root.GetString() == "other")
             return new CodexErrorInfoOther();
         if (root.ValueKind == JsonValueKind.String && root.GetString() == "policyCapacityUnavailable")
             return new CodexErrorInfoPolicyCapacityUnavailable();
+        if (root.ValueKind == JsonValueKind.String && root.GetString() == "projectSpendLimitExceeded")
+            return new CodexErrorInfoProjectSpendLimitExceeded();
         if (root.ValueKind == JsonValueKind.String && root.GetString() == "rateLimitExceeded")
             return new CodexErrorInfoRateLimitExceeded();
         if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("responseStreamConnectionFailed", out var property2))
@@ -120,6 +126,9 @@ public class CodexErrorInfoJsonConverter : JsonConverter<CodexErrorInfo>
             case ActiveTurnNotSteerableCodexErrorInfo concrete:
                 JsonSerializer.Serialize(writer, concrete, options);
                 break;
+            case CodexErrorInfoApiKeySpendLimitExceeded concrete:
+                writer.WriteStringValue("apiKeySpendLimitExceeded");
+                break;
             case CodexErrorInfoBadRequest concrete:
                 writer.WriteStringValue("badRequest");
                 break;
@@ -150,11 +159,17 @@ public class CodexErrorInfoJsonConverter : JsonConverter<CodexErrorInfo>
             case CodexErrorInfoModelNotFound concrete:
                 writer.WriteStringValue("modelNotFound");
                 break;
+            case CodexErrorInfoOrganizationSpendLimitExceeded concrete:
+                writer.WriteStringValue("organizationSpendLimitExceeded");
+                break;
             case CodexErrorInfoOther concrete:
                 writer.WriteStringValue("other");
                 break;
             case CodexErrorInfoPolicyCapacityUnavailable concrete:
                 writer.WriteStringValue("policyCapacityUnavailable");
+                break;
+            case CodexErrorInfoProjectSpendLimitExceeded concrete:
+                writer.WriteStringValue("projectSpendLimitExceeded");
                 break;
             case CodexErrorInfoRateLimitExceeded concrete:
                 writer.WriteStringValue("rateLimitExceeded");

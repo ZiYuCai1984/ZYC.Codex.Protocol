@@ -16,6 +16,13 @@ public class AmazonBedrockv2LoginAccountParams : LoginAccountParams
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string ApiKey { get; set; } = default!;
 
+    /// <summary>
+    ///     Defaults to Amazon Bedrock Mantle when omitted.
+    /// </summary>
+    [JsonPropertyName("providerId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<BedrockProviderId?> ProviderId { get; set; }
+
     [JsonPropertyName("region")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]

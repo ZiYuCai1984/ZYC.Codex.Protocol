@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 namespace ZYC.Codex.Protocol;
 
 /// <summary>
-///     Caller-specific explicit access programs advertised by model discovery.
+///     Caller-specific access programs and Daybreak availability from model discovery.
 /// </summary>
 public class ModelAccessPrograms
 {
@@ -18,5 +18,12 @@ public class ModelAccessPrograms
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public List<CyberAccessProgram> Cyber { get; set; } = default!;
+
+    /// <summary>
+    ///     Server-resolved Daybreak availability for this caller and model.
+    /// </summary>
+    [JsonPropertyName("daybreakAvailability")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<DaybreakAvailability> DaybreakAvailability { get; set; }
 
 }

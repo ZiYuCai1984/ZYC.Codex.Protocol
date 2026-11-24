@@ -21,7 +21,7 @@ public class ThreadRealtimeItemJsonConverter : JsonConverter<ThreadRealtimeItem>
             "frame" => root.Deserialize<FrameThreadRealtimeItem>(options) ?? throw new JsonException("Expected FrameThreadRealtimeItem."),
             "realtimeSessionClosed" => root.Deserialize<RealtimeSessionClosedThreadRealtimeItem>(options) ?? throw new JsonException("Expected RealtimeSessionClosedThreadRealtimeItem."),
             "realtimeSessionStarted" => root.Deserialize<RealtimeSessionStartedThreadRealtimeItem>(options) ?? throw new JsonException("Expected RealtimeSessionStartedThreadRealtimeItem."),
-            "sessionEndInputSaved" => root.Deserialize<SessionEndInputSavedThreadRealtimeItem>(options) ?? throw new JsonException("Expected SessionEndInputSavedThreadRealtimeItem."),
+            "sessionInputSaved" => root.Deserialize<SessionInputSavedThreadRealtimeItem>(options) ?? throw new JsonException("Expected SessionInputSavedThreadRealtimeItem."),
             "transcriptSegment" => root.Deserialize<TranscriptSegmentThreadRealtimeItem>(options) ?? throw new JsonException("Expected TranscriptSegmentThreadRealtimeItem."),
             "turnInputAccepted" => root.Deserialize<TurnInputAcceptedThreadRealtimeItem>(options) ?? throw new JsonException("Expected TurnInputAcceptedThreadRealtimeItem."),
             _ => throw new JsonException("Unknown ThreadRealtimeItem type \u0027" + discriminator.GetString() + "\u0027.")
@@ -44,7 +44,7 @@ public class ThreadRealtimeItemJsonConverter : JsonConverter<ThreadRealtimeItem>
             case RealtimeSessionStartedThreadRealtimeItem concrete:
                 JsonSerializer.Serialize(writer, concrete, options);
                 break;
-            case SessionEndInputSavedThreadRealtimeItem concrete:
+            case SessionInputSavedThreadRealtimeItem concrete:
                 JsonSerializer.Serialize(writer, concrete, options);
                 break;
             case TranscriptSegmentThreadRealtimeItem concrete:

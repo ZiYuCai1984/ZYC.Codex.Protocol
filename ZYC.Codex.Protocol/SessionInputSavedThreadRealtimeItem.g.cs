@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 
 namespace ZYC.Codex.Protocol;
 
-public class SessionEndInputSavedThreadRealtimeItem : ThreadRealtimeItem
+public class SessionInputSavedThreadRealtimeItem : ThreadRealtimeItem
 {
     [JsonPropertyName("id")]
     [JsonRequired]
@@ -36,6 +36,11 @@ public class SessionEndInputSavedThreadRealtimeItem : ThreadRealtimeItem
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string RealtimeSessionId { get; set; } = default!;
 
+    [JsonPropertyName("reason")]
+    [JsonRequired]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public ThreadRealtimeSessionInputReason Reason { get; set; } = default!;
+
     [JsonPropertyName("source_event_ids")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
@@ -47,12 +52,12 @@ public class SessionEndInputSavedThreadRealtimeItem : ThreadRealtimeItem
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string Type
     {
-        get => "sessionEndInputSaved";
+        get => "sessionInputSaved";
         private set
         {
-            if (value != "sessionEndInputSaved")
+            if (value != "sessionInputSaved")
             {
-                throw new JsonException("Expected SessionEndInputSavedThreadRealtimeItem.type to be sessionEndInputSaved.");
+                throw new JsonException("Expected SessionInputSavedThreadRealtimeItem.type to be sessionInputSaved.");
             }
         }
     }
