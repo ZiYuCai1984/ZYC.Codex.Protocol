@@ -50,4 +50,11 @@ public class FsGetMetadataResponse
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public long ModifiedAtMs { get; set; } = default!;
 
+    /// <summary>
+    ///     Size in bytes if the path resolves to a regular file, otherwise null. Older servers omit this field.
+    /// </summary>
+    [JsonPropertyName("sizeBytes")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<ulong?> SizeBytes { get; set; }
+
 }

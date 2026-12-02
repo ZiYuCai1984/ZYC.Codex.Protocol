@@ -29,6 +29,10 @@ public class CommandConfiguredHookHandler : ConfiguredHookHandler
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> CommandWindows { get; set; }
 
+    [JsonPropertyName("onFailure")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<ConfiguredHookFailurePolicy?> OnFailure { get; set; }
+
     [JsonPropertyName("statusMessage")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> StatusMessage { get; set; }

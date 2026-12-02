@@ -14,6 +14,10 @@ public class McpToolConfiguredHookHandler : ConfiguredHookHandler
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public Dictionary<string, JsonElement> Input { get; set; } = default!;
 
+    [JsonPropertyName("onFailure")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<ConfiguredHookFailurePolicy?> OnFailure { get; set; }
+
     [JsonPropertyName("server")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]

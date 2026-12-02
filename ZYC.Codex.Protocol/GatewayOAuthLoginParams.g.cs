@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace ZYC.Codex.Protocol;
 
 /// <summary>
-///     Authorize a configured provider without changing the default or any thread's provider.
+///     Authorize a configured service without changing the selected model provider.
 /// </summary>
 public class GatewayOAuthLoginParams
 {
@@ -23,5 +23,12 @@ public class GatewayOAuthLoginParams
     [JsonPropertyName("modelProvider")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> ModelProvider { get; set; }
+
+    /// <summary>
+    ///     Available only on `--startup-oauth`. Mutually exclusive with `modelProvider`.
+    /// </summary>
+    [JsonPropertyName("target")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<GatewayOAuthTarget?> Target { get; set; }
 
 }
