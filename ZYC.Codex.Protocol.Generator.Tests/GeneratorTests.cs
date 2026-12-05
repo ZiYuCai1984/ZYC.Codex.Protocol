@@ -422,6 +422,120 @@ public class GeneratorTests
         await Assert.ThrowsAsync<NotSupportedException>(() => Analyze(schema));
     }
 
+    [Theory]
+    [InlineData("""{"const":false,"type":"boolean"}""", "bool", "false")]
+    [InlineData("""{"const":2,"format":"uint8","type":"integer"}""", "byte", "2")]
+    public async Task RequiredConstGeneratesFixedPrimitiveAsync(string property, string type, string constant)
+    {
+        var models = await Analyze(
+            """{"definitions":{"Fixed":{"type":"object","properties":{"value":PROPERTY,"other":PROPERTY},"required":["value"]}}}"""
+                .Replace("PROPERTY", property));
+        var model = models.OfType<ObjectTypeModel>().Single(m => m.Name == "Fixed");
+        var value = model.Properties.Single(p => p.JsonName == "value");
+        Assert.Equal(new TypeReference(TypeKind.Primitive, type), value.Type);
+        Assert.Equal(constant, value.Constant);
+        Assert.Null(model.Properties.Single(p => p.JsonName == "other").Constant);
+
+        var code = new CSharpGenerator().Generate(models)["Fixed.g.cs"];
+        Assert.Contains($"public {type} Value\n", code);
+        Assert.Contains($"get => {constant};", code);
+        Assert.Contains($"if (value != {constant})", code);
+        Assert.Contains($"public Optional<{type}> Other {{ get; set; }}", code);
+    }
+
+    [Theory]
+    [InlineData("""{"const":"a","type":"string"}""")]
+    [InlineData("""{"const":1,"type":"boolean"}""")]
+    [InlineData("""{"const":1.5,"type":"integer"}""")]
+    [InlineData("""{"const":false,"type":["boolean","null"]}""")]
+    [InlineData("""{"const":false}""")]
+    [InlineData("""{"const":1,"enum":[1],"type":"integer"}""")]
+    public async Task OtherConstValuesRemainUnsupportedAsync(string property)
+    {
+        var schema = """{"definitions":{"Fixed":{"type":"object","properties":{"value":PROPERTY},"required":["value"]}}}"""
+            .Replace("PROPERTY", property);
+        var exception = await Assert.ThrowsAsync<NotSupportedException>(() => Analyze(schema));
+        Assert.Contains("#/definitions/Fixed/properties/value", exception.Message);
+    }
+
+    // Match the DynamicToolCallResponse shape exported by Codex 0.174.0: anyOf lists the reply shapes, and oneOf
+    // only requires the property that selects one of them.
+    private static string DynamicToolCallResponseFixture =>
+        """{"definitions":{"DynamicToolCallContentItems":{"type":"object","properties":{"contentItems":{"type":"array","items":{"type":"string"}},"success":{"type":"boolean"}},"required":["contentItems","success"]},"DynamicToolCallResponse":{"anyOf":[{"$ref":"#/definitions/DynamicToolCallContentItems"},{"type":"object","properties":{"structuredContent":true,"success":{"type":"boolean"}},"required":["structuredContent","success"]},{"type":"object","properties":{"errorMessage":{"type":"string"},"success":{"const":false,"type":"boolean"}},"required":["errorMessage","success"]}],"oneOf":[{"required":["contentItems"],"title":"ContentItemsDynamicToolCallResponse"},{"required":["structuredContent"],"title":"StructuredContentDynamicToolCallResponse"},{"required":["errorMessage"],"title":"ErrorMessageDynamicToolCallResponse"}],"description":"A dynamic tool reply.","title":"DynamicToolCallResult"}}}""";
+
+    [Fact]
+    public async Task OneOfSelectorsPickAnyOfBranchesByRequiredPropertyAsync()
+    {
+        var models = await Analyze(DynamicToolCallResponseFixture);
+        var union = Assert.IsType<UnionTypeModel>(models.Single(m => m.Name == "DynamicToolCallResponse"));
+        Assert.Null(union.DiscriminatorProperty);
+        Assert.Equal(
+            ["ContentItemsDynamicToolCallResponse", "ErrorMessageDynamicToolCallResponse", "StructuredContentDynamicToolCallResponse"],
+            union.Members.Select(m => m.TypeName));
+        Assert.All(union.Members, m => Assert.Null(m.Payload));
+        Assert.Equal(["errorMessage", "!contentItems", "!structuredContent"],
+            union.Members.Single(m => m.DiscriminatorValue == "errorMessage").Tests
+                .Select(t => (t.Exists ? "" : "!") + string.Join(".", t.Path)));
+
+        var error = Assert.IsType<ObjectTypeModel>(models.Single(m => m.Name == "ErrorMessageDynamicToolCallResponse"));
+        Assert.Equal("DynamicToolCallResponse", error.BaseType);
+        var success = error.Properties.Single(p => p.JsonName == "success");
+        Assert.Equal(new TypeReference(TypeKind.Primitive, "bool"), success.Type);
+        Assert.Equal("false", success.Constant);
+        var structured = Assert.IsType<ObjectTypeModel>(
+            models.Single(m => m.Name == "StructuredContentDynamicToolCallResponse"));
+        Assert.Equal(TypeKind.Any, structured.Properties.Single(p => p.JsonName == "structuredContent").Type.Kind);
+
+        var files = new CSharpGenerator().Generate(models);
+        Assert.Contains("public abstract class DynamicToolCallResponse", files["DynamicToolCallResponse.g.cs"]);
+        Assert.Contains("public class ContentItemsDynamicToolCallResponse : DynamicToolCallResponse",
+            files["ContentItemsDynamicToolCallResponse.g.cs"]);
+        Assert.DoesNotContain("ContentItemsDynamicToolCallResponseJsonConverter.g.cs", files.Keys);
+        var errorCode = files["ErrorMessageDynamicToolCallResponse.g.cs"];
+        Assert.Contains("get => false;", errorCode);
+        Assert.Contains(
+            """throw new JsonException("Expected ErrorMessageDynamicToolCallResponse.success to be false.");""",
+            errorCode);
+        var converter = files["DynamicToolCallResponseJsonConverter.g.cs"];
+        Assert.Contains("root.Deserialize<ErrorMessageDynamicToolCallResponse>(options)", converter);
+        Assert.Contains("!root.TryGetProperty(\"errorMessage\"", converter);
+        Assert.Contains("case StructuredContentDynamicToolCallResponse concrete:", converter);
+
+        // Branch order changes neither names nor matching.
+        var json = JObject.Parse(DynamicToolCallResponseFixture);
+        var response = json["definitions"]!["DynamicToolCallResponse"]!;
+        foreach (var key in new[] { "anyOf", "oneOf" })
+        {
+            response[key] = new JArray(((JArray)response[key]!).Reverse());
+        }
+
+        var reordered = new CSharpGenerator().Generate(await Analyze(json.ToString()));
+        Assert.Equal(files.ToArray(), reordered.ToArray());
+    }
+
+    [Theory]
+    [InlineData(0, """{"required":["contentItems"],"type":"object"}""")]
+    [InlineData(0, """{"required":["contentItems","success"]}""")]
+    [InlineData(1, """{"required":["success"]}""")]
+    [InlineData(2, null)]
+    public async Task OneOfBesideAnyOfMustOnlySelectAnyOfBranchesAsync(int index, string? selector)
+    {
+        var json = JObject.Parse(DynamicToolCallResponseFixture);
+        var selectors = (JArray)json["definitions"]!["DynamicToolCallResponse"]!["oneOf"]!;
+        if (selector == null)
+        {
+            selectors.RemoveAt(index);
+        }
+        else
+        {
+            selectors[index] = JToken.Parse(selector);
+        }
+
+        var exception = await Assert.ThrowsAsync<NotSupportedException>(() => Analyze(json.ToString()));
+        Assert.Contains("Simultaneous oneOf and anyOf", exception.Message);
+        Assert.Contains("#/definitions/DynamicToolCallResponse", exception.Message);
+    }
+
     [Fact]
     public async Task GenerationOnlyCleansTopLevelGeneratedFiles()
     {

@@ -41,6 +41,11 @@ internal class UnionAnalyzer
             throw Analyzer.Document.Unsupported(schema, "Union has an unsupported sibling type constraint.");
         }
 
+        if (schema.OneOf.Count > 0 && schema.AnyOf.Count > 0)
+        {
+            return ResolveSelection(schema, actual);
+        }
+
         if (actual.All(b => StringValues(b) != null) && schema.Properties.Count == 0)
         {
             var values = actual.SelectMany(b => StringValues(b)!).ToArray();
@@ -141,6 +146,61 @@ internal class UnionAnalyzer
         }
 
         return new ProtocolUnionRules(Analyzer).Resolve(schema, actual);
+    }
+
+    // A oneOf beside an anyOf whose branches each only require one property, for example DynamicToolCallResponse,
+    // selects the anyOf branch by that property: exactly one selector property is present on the wire, and each
+    // anyOf branch requires exactly one of them. Each branch derives from the union and is named by its selector.
+    private TypeReference ResolveSelection(JsonSchema schema, IReadOnlyList<JsonSchema> shapes)
+    {
+        var selectors = schema.OneOf.Select(s => (Key: SelectorKey(s), Schema: s)).ToList();
+        var cases = new List<(string Key, JsonSchema Selector, JsonSchema Shape)>();
+        if (schema.Properties.Count == 0 && shapes.Count == selectors.Count && shapes.All(IsObject) &&
+            selectors.All(s => s.Key != null) &&
+            selectors.Select(s => s.Key).Distinct(StringComparer.Ordinal).Count() == selectors.Count)
+        {
+            foreach (var shape in shapes)
+            {
+                var matches = selectors.Where(s => shape.RequiredProperties.Contains(s.Key!)).ToList();
+                if (matches.Count == 1)
+                {
+                    cases.Add((matches[0].Key!, matches[0].Schema, shape));
+                }
+            }
+        }
+
+        if (cases.Count != shapes.Count ||
+            cases.Select(c => c.Key).Distinct(StringComparer.Ordinal).Count() != cases.Count)
+        {
+            throw Analyzer.Document.Unsupported(schema,
+                "Simultaneous oneOf and anyOf, unless each oneOf branch only requires one property that selects " +
+                "exactly one anyOf branch.");
+        }
+
+        var keys = cases.Select(c => c.Key).Order(StringComparer.Ordinal).ToList();
+        return Analyzer.Declare(schema, name => new UnionTypeModel(name, null, cases
+            .OrderBy(c => c.Key, StringComparer.Ordinal).Select(c =>
+            {
+                var memberName = Analyzer.Allocate(c.Selector.Title ?? name + "_" + c.Key);
+                Analyzer.Add(Analyzer.Object(c.Shape, memberName, name));
+                PropertyMatch[] tests =
+                [
+                    new PropertyMatch([c.Key]),
+                    ..keys.Where(k => k != c.Key).Select(k => new PropertyMatch([k], Exists: false))
+                ];
+                return new UnionMemberModel(memberName, c.Key, JsonValueKind.Object, tests,
+                    Description: c.Shape.Description);
+            }).ToList(), schema.Description));
+    }
+
+    // A selector branch only names one required property; any other constraint would change the selected shape.
+    private string? SelectorKey(JsonSchema selector)
+    {
+        return Analyzer.Document.Source(selector).Json is JObject raw &&
+               raw.Properties().All(p => p.Name is "required" or "title" or "description") &&
+               raw["required"] is JArray { Count: 1 } required && required[0].Type == JTokenType.String
+            ? required[0].Value<string>()
+            : null;
     }
 
     // One abstract declaration must fit every override, so each branch has to declare the member identically.

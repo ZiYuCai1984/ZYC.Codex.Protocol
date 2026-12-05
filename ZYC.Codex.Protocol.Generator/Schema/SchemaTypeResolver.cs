@@ -16,7 +16,7 @@ public class SchemaTypeResolver
     private static HashSet<string> SupportedKeywords { get; } = new(StringComparer.Ordinal)
     {
         "$schema", "$id", "id", "$ref", "title", "description", "default", "examples", "definitions",
-        "type", "properties", "required", "additionalProperties", "items", "enum", "oneOf", "anyOf", "allOf",
+        "type", "properties", "required", "additionalProperties", "items", "enum", "const", "oneOf", "anyOf", "allOf",
         "format", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength",
         "minItems", "maxItems", "uniqueItems", "pattern", LoadedSchema.PathKey
     };
@@ -76,18 +76,23 @@ public class SchemaTypeResolver
 
         try
         {
-            var branches = schema.OneOf.Count > 0 ? schema.OneOf : schema.AnyOf;
+            // Beside an anyOf, a oneOf may only select one of the anyOf branches; UnionAnalyzer validates that.
+            var selection = schema.OneOf.Count > 0 && schema.AnyOf.Count > 0;
+            var branches = schema.AnyOf.Count > 0 ? schema.AnyOf : schema.OneOf;
             if (schema.AllOf.Count > 0 && schema.Type is not (JsonObjectType.None or JsonObjectType.Object))
             {
                 throw Analyzer.Document.Unsupported(schema, "Only object allOf flattening is supported.");
             }
 
-            if (schema.OneOf.Count > 0 && schema.AnyOf.Count > 0)
+            if (Analyzer.Document.Source(schema).Json is JObject json && json.ContainsKey("const") &&
+                Constant(schema) == null)
             {
-                throw Analyzer.Document.Unsupported(schema, "Simultaneous oneOf and anyOf.");
+                throw Analyzer.Document.Unsupported(schema,
+                    "Only integer and boolean const values matching the declared type are supported.");
             }
 
-            if (branches.Count == 2 && branches.Count(x => x.ActualSchema.Type == JsonObjectType.Null) == 1)
+            if (!selection && branches.Count == 2 &&
+                branches.Count(x => x.ActualSchema.Type == JsonObjectType.Null) == 1)
             {
                 if (schema.Properties.Count + schema.AllOf.Count > 0)
                 {
@@ -116,7 +121,7 @@ public class SchemaTypeResolver
             }
             else
             {
-                if (schema.Enumeration.Count > 0 && IntegerConstant(schema) == null)
+                if (schema.Enumeration.Count > 0 && Constant(schema) == null)
                 {
                     throw Analyzer.Document.Unsupported(schema,
                         "Only string enums and single-value integer enums are supported.");
@@ -149,12 +154,26 @@ public class SchemaTypeResolver
         }
     }
 
-    // A single-value integer enum resolves to its integer primitive, like a single-value string enum resolves to
-    // string. Required object properties keep the value as a fixed constant.
-    internal string? IntegerConstant(JsonSchema schema)
+    // A single-value integer enum, or an integer or boolean const, resolves to its primitive, like a single-value
+    // string enum resolves to string. Required object properties keep the value as a fixed constant.
+    // NJsonSchema does not model const, so it is read from the source JSON.
+    internal string? Constant(JsonSchema schema)
     {
+        if (Analyzer.Document.Source(schema).Json is not JObject raw)
+        {
+            return null;
+        }
+
+        if (raw.ContainsKey("const"))
+        {
+            return !raw.ContainsKey("enum") && raw["const"] is JValue value &&
+                   (value.Type, schema.Type) is (JTokenType.Integer, JsonObjectType.Integer)
+                       or (JTokenType.Boolean, JsonObjectType.Boolean)
+                ? value.ToString(Newtonsoft.Json.Formatting.None)
+                : null;
+        }
+
         return schema.Type == JsonObjectType.Integer && schema.Enumeration.Count == 1 &&
-               Analyzer.Document.Source(schema).Json is JObject raw &&
                raw["enum"] is JArray { Count: 1 } values && values[0].Type == JTokenType.Integer
             ? values[0].ToString(Newtonsoft.Json.Formatting.None)
             : null;

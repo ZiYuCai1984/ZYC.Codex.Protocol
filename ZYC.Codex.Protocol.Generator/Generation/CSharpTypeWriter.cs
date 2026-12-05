@@ -101,7 +101,7 @@ public static class CSharpTypeWriter
         writer.Line("}");
     }
 
-    // String constants are quoted; integer constants keep their JSON number text as the C# literal.
+    // String constants are quoted; integer and boolean constants keep their JSON text as the C# literal.
     private static string ConstantLiteral(PropertyModel p)
     {
         return p.Type is { Kind: TypeKind.Primitive, Name: "string" } ? CodeWriter.Literal(p.Constant!) : p.Constant!;
