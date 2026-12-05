@@ -8,6 +8,13 @@ namespace ZYC.Codex.Protocol;
 public class ListMcpServerStatusParams
 {
     /// <summary>
+    ///     Return only tools whose `_meta.connector_id` or `_meta.connectorId` equals this ID. Selected servers with no matching tools still appear on the page.
+    /// </summary>
+    [JsonPropertyName("connectorId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> ConnectorId { get; set; }
+
+    /// <summary>
     ///     Opaque pagination cursor returned by a previous call.
     /// </summary>
     [JsonPropertyName("cursor")]

@@ -9,7 +9,7 @@ namespace ZYC.Codex.Protocol;
 public class HookMetadataMcpTool : HookMetadata
 {
     /// <summary>
-    ///     Configured `additionalContext` spill threshold. `null` uses 2,500 tokens; `0` disables spilling.
+    ///     Configured `additionalContext` spill threshold. `null` uses 2,500 approximate tokens. Only command hooks support `0` (no spill) or values above 10,000.
     /// </summary>
     [JsonPropertyName("additionalContextLimit")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

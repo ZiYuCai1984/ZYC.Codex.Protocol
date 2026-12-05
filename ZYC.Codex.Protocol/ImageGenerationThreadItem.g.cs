@@ -38,6 +38,13 @@ public class ImageGenerationThreadItem : ThreadItem
     public string Id { get; set; } = default!;
 
     /// <summary>
+    ///     Per-image metadata selected by the backend for the receiving surface.
+    /// </summary>
+    [JsonPropertyName("imageMetadata")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<Dictionary<string, JsonElement>> ImageMetadata { get; set; }
+
+    /// <summary>
     ///     Observed local inputs for a completed generation, absent on older items.
     /// </summary>
     [JsonPropertyName("inputImages")]

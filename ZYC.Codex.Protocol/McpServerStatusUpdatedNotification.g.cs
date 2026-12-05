@@ -8,6 +8,13 @@ namespace ZYC.Codex.Protocol;
 public class McpServerStatusUpdatedNotification
 {
     /// <summary>
+    ///     Elapsed startup time for a measured attempt. Older servers omit this field.
+    /// </summary>
+    [JsonPropertyName("durationMs")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<ulong?> DurationMs { get; set; }
+
+    /// <summary>
     ///     Registration scope, not necessarily the server's execution environment.
     /// </summary>
     [JsonPropertyName("environmentId")]

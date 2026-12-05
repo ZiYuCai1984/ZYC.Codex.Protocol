@@ -22,6 +22,13 @@ public class DynamicToolCallParams
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> Namespace { get; set; }
 
+    /// <summary>
+    ///     Optional response format supported by the runtime serving this call.
+    /// </summary>
+    [JsonPropertyName("supportedResultFormat")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> SupportedResultFormat { get; set; }
+
     [JsonPropertyName("threadId")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
