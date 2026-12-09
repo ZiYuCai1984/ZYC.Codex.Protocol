@@ -21,6 +21,13 @@ public class ConfigRequirements
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<bool?> AllowBrowserAndComputerUse { get; set; }
 
+    /// <summary>
+    ///     Whether managed requirements allow local Codex sessions. Defaults to true, including when an older server omits this field.
+    /// </summary>
+    [JsonPropertyName("allowLocal")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<bool> AllowLocal { get; set; }
+
     [JsonPropertyName("allowLoginShell")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<bool?> AllowLoginShell { get; set; }

@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace ZYC.Codex.Protocol;
 
 /// <summary>
-///     Usage-read capabilities of the requesting client, never inferred from its experiment arm.
+///     Provider selection and client capabilities for an account rate-limit read.
 /// </summary>
 public class GetAccountRateLimitsParams
 {
@@ -23,5 +23,12 @@ public class GetAccountRateLimitsParams
     [JsonPropertyName("supportsLunaReserve")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<bool> SupportsLunaReserve { get; set; }
+
+    /// <summary>
+    ///     Use the loaded thread's provider for this account-wide read. Omit for the default provider.
+    /// </summary>
+    [JsonPropertyName("threadId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> ThreadId { get; set; }
 
 }

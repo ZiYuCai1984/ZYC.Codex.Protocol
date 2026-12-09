@@ -89,6 +89,7 @@ public class ServerNotificationJsonConverter : JsonConverter<ServerNotification>
             "thread/realtime/transcript/delta" => root.Deserialize<ThreadRealtimeTranscriptDeltaNotification2>(options) ?? throw new JsonException("Expected ThreadRealtimeTranscriptDeltaNotification2."),
             "thread/realtime/transcript/done" => root.Deserialize<ThreadRealtimeTranscriptDoneNotification2>(options) ?? throw new JsonException("Expected ThreadRealtimeTranscriptDoneNotification2."),
             "thread/reverted" => root.Deserialize<ThreadRevertedNotification2>(options) ?? throw new JsonException("Expected ThreadRevertedNotification2."),
+            "thread/sample/textDelta" => root.Deserialize<ThreadSampleTextDeltaNotification2>(options) ?? throw new JsonException("Expected ThreadSampleTextDeltaNotification2."),
             "thread/search/partial" => root.Deserialize<ThreadSearchPartialNotification2>(options) ?? throw new JsonException("Expected ThreadSearchPartialNotification2."),
             "thread/section/changed" => root.Deserialize<ThreadSectionChangedNotification2>(options) ?? throw new JsonException("Expected ThreadSectionChangedNotification2."),
             "thread/settings/updated" => root.Deserialize<ThreadSettingsUpdatedNotification2>(options) ?? throw new JsonException("Expected ThreadSettingsUpdatedNotification2."),
@@ -326,6 +327,9 @@ public class ServerNotificationJsonConverter : JsonConverter<ServerNotification>
                 JsonSerializer.Serialize(writer, concrete, options);
                 break;
             case ThreadRevertedNotification2 concrete:
+                JsonSerializer.Serialize(writer, concrete, options);
+                break;
+            case ThreadSampleTextDeltaNotification2 concrete:
                 JsonSerializer.Serialize(writer, concrete, options);
                 break;
             case ThreadSearchPartialNotification2 concrete:

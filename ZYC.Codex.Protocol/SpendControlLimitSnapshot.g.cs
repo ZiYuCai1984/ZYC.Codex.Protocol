@@ -7,11 +7,17 @@ namespace ZYC.Codex.Protocol;
 
 public class SpendControlLimitSnapshot
 {
+    /// <summary>
+    ///     Decimal amount, or "unlimited" when the provider has no spend cap.
+    /// </summary>
     [JsonPropertyName("limit")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string Limit { get; set; } = default!;
 
+    /// <summary>
+    ///     For an unlimited cap this is 100 for compatibility. Ignore it for display and warnings.
+    /// </summary>
     [JsonPropertyName("remainingPercent")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
@@ -21,6 +27,13 @@ public class SpendControlLimitSnapshot
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public long ResetsAt { get; set; } = default!;
+
+    /// <summary>
+    ///     Unit of `used` and any numeric `limit`. Older servers omit this for credits.
+    /// </summary>
+    [JsonPropertyName("unit")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<SpendControlUnit> Unit { get; set; }
 
     [JsonPropertyName("used")]
     [JsonRequired]
