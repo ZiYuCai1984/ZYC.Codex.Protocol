@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace ZYC.Codex.Protocol;
 
 /// <summary>
-///     A local image file successfully read for this exact image-generation request.
+///     An image file read for this request, with the path as it appears on the source computer.
 /// </summary>
 public class ImageGenerationInputImage
 {

@@ -27,6 +27,13 @@ public class FunctionDynamicToolSpec : DynamicToolSpec
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string Name { get; set; } = default!;
 
+    /// <summary>
+    ///     JSON Schema for the `structuredContent` payload. Supply this for tools that return `structuredContent` on success and `errorMessage` on failure in Code Mode.
+    /// </summary>
+    [JsonPropertyName("outputSchema")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<JsonElement> OutputSchema { get; set; }
+
     [JsonPropertyName("type")]
     [JsonInclude]
     [JsonRequired]

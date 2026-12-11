@@ -45,7 +45,7 @@ public class ImageGenerationThreadItem : ThreadItem
     public Optional<Dictionary<string, JsonElement>> ImageMetadata { get; set; }
 
     /// <summary>
-    ///     Observed local inputs for a completed generation, absent on older items.
+    ///     Observed file inputs for a completed generation, absent on older items.
     /// </summary>
     [JsonPropertyName("inputImages")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

@@ -9,6 +9,13 @@ namespace ZYC.Codex.Protocol;
 public class Turn
 {
     /// <summary>
+    ///     Opaque identifier supplied by the caller when starting this turn, if any.
+    /// </summary>
+    [JsonPropertyName("clientTurnId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> ClientTurnId { get; set; }
+
+    /// <summary>
     ///     Unix timestamp (in seconds) when the turn completed.
     /// </summary>
     [JsonPropertyName("completedAt")]

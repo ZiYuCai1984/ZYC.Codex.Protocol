@@ -18,7 +18,7 @@ public class ThreadTurnsListResponse
     [JsonPropertyName("data")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public List<Turn> Data { get; set; } = default!;
+    public List<ThreadTurnsListTurn> Data { get; set; } = default!;
 
     /// <summary>
     ///     Opaque cursor to pass to the next call to continue after the last turn. if None, there are no more turns to return.

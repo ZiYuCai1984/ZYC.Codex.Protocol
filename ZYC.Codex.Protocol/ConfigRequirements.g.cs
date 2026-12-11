@@ -51,6 +51,13 @@ public class ConfigRequirements
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<List<ForcedLoginMethod>?> AllowedLoginMethods { get; set; }
 
+    /// <summary>
+    ///     Permitted inference provider IDs. An empty list permits no inference.
+    /// </summary>
+    [JsonPropertyName("allowedModelProviders")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<List<string>?> AllowedModelProviders { get; set; }
+
     [JsonPropertyName("allowedPermissionProfiles")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<Dictionary<string, bool>?> AllowedPermissionProfiles { get; set; }

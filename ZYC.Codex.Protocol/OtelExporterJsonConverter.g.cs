@@ -13,6 +13,8 @@ public class OtelExporterJsonConverter : JsonConverter<OtelExporter>
     {
         using var document = JsonDocument.ParseValue(ref reader);
         var root = document.RootElement;
+        if (root.ValueKind == JsonValueKind.String && root.GetString() == "gateway")
+            return new OtelExporterGateway();
         if (root.ValueKind == JsonValueKind.String && root.GetString() == "none")
             return new OtelExporterNone();
         if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("otlp-grpc", out var property0))
@@ -28,6 +30,9 @@ public class OtelExporterJsonConverter : JsonConverter<OtelExporter>
     {
         switch (value)
         {
+            case OtelExporterGateway concrete:
+                writer.WriteStringValue("gateway");
+                break;
             case OtelExporterNone concrete:
                 writer.WriteStringValue("none");
                 break;

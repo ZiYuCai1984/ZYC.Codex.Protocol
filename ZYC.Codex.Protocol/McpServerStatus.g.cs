@@ -28,6 +28,13 @@ public class McpServerStatus
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> HttpOrigin { get; set; }
 
+    /// <summary>
+    ///     Full configured HTTP endpoint URL, including any path and query. Null for stdio. Older servers omit this field.
+    /// </summary>
+    [JsonPropertyName("httpUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> HttpUrl { get; set; }
+
     [JsonPropertyName("name")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]

@@ -15,7 +15,7 @@ public class ThreadTurnsListParams
     public Optional<string?> Cursor { get; set; }
 
     /// <summary>
-    ///     How much item detail to include for each returned turn; defaults to summary.
+    ///     How much item detail to include for each returned turn; defaults to summary. With experimental API enabled, summary turns can also carry saved metadata.
     /// </summary>
     [JsonPropertyName("itemsView")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

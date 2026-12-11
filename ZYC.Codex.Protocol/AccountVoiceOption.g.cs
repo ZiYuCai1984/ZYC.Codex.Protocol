@@ -7,10 +7,22 @@ namespace ZYC.Codex.Protocol;
 
 public class AccountVoiceOption
 {
+    [JsonPropertyName("accent")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> Accent { get; set; }
+
+    [JsonPropertyName("description")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> Description { get; set; }
+
     [JsonPropertyName("name")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string Name { get; set; } = default!;
+
+    [JsonPropertyName("previewUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> PreviewUrl { get; set; }
 
     [JsonPropertyName("voice")]
     [JsonRequired]
