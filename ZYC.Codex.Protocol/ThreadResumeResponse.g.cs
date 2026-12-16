@@ -56,6 +56,15 @@ public class ThreadResumeResponse
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> ItemsBackwardsCursor { get; set; }
 
+    /// <summary>
+    ///     Opaque revision of the thread's persisted items.
+    ///     
+    ///     See `thread/turns/list` for when you can reuse item pages across resume.
+    /// </summary>
+    [JsonPropertyName("itemsRevision")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> ItemsRevision { get; set; }
+
     [JsonPropertyName("model")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]

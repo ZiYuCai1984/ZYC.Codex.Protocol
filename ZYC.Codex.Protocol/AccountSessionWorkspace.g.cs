@@ -12,9 +12,21 @@ public class AccountSessionWorkspace
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string AccountId { get; set; } = default!;
 
+    [JsonPropertyName("canAccessWithSession")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<bool?> CanAccessWithSession { get; set; }
+
     [JsonPropertyName("imageUrl")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> ImageUrl { get; set; }
+
+    [JsonPropertyName("isDeactivated")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<bool> IsDeactivated { get; set; }
+
+    [JsonPropertyName("isFedrampCompliantWorkspace")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<bool> IsFedrampCompliantWorkspace { get; set; }
 
     [JsonPropertyName("kind")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

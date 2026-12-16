@@ -17,9 +17,17 @@ public class ThreadTurnMetadataRecordJsonConverter : JsonConverter<ThreadTurnMet
             throw new JsonException("Missing or invalid ThreadTurnMetadataRecord type.");
         return discriminator.GetString() switch
         {
+            "agent" => root.Deserialize<AgentThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected AgentThreadTurnMetadataRecord."),
             "attachment" => root.Deserialize<AttachmentThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected AttachmentThreadTurnMetadataRecord."),
+            "command" => root.Deserialize<CommandThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected CommandThreadTurnMetadataRecord."),
+            "commentary" => root.Deserialize<CommentaryThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected CommentaryThreadTurnMetadataRecord."),
+            "fileEdits" => root.Deserialize<FileEditsThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected FileEditsThreadTurnMetadataRecord."),
+            "generatedImage" => root.Deserialize<GeneratedImageThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected GeneratedImageThreadTurnMetadataRecord."),
+            "mcpToolCall" => root.Deserialize<McpToolCallThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected McpToolCallThreadTurnMetadataRecord."),
+            "reasoning" => root.Deserialize<ReasoningThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected ReasoningThreadTurnMetadataRecord."),
             "steer" => root.Deserialize<SteerThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected SteerThreadTurnMetadataRecord."),
             "steerInlineImage" => root.Deserialize<SteerInlineImageThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected SteerInlineImageThreadTurnMetadataRecord."),
+            "toolCard" => root.Deserialize<ToolCardThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected ToolCardThreadTurnMetadataRecord."),
             "webSearch" => root.Deserialize<WebSearchThreadTurnMetadataRecord>(options) ?? throw new JsonException("Expected WebSearchThreadTurnMetadataRecord."),
             _ => throw new JsonException("Unknown ThreadTurnMetadataRecord type \u0027" + discriminator.GetString() + "\u0027.")
         };
@@ -29,13 +37,37 @@ public class ThreadTurnMetadataRecordJsonConverter : JsonConverter<ThreadTurnMet
     {
         switch (value)
         {
+            case AgentThreadTurnMetadataRecord concrete:
+                JsonSerializer.Serialize(writer, concrete, options);
+                break;
             case AttachmentThreadTurnMetadataRecord concrete:
+                JsonSerializer.Serialize(writer, concrete, options);
+                break;
+            case CommandThreadTurnMetadataRecord concrete:
+                JsonSerializer.Serialize(writer, concrete, options);
+                break;
+            case CommentaryThreadTurnMetadataRecord concrete:
+                JsonSerializer.Serialize(writer, concrete, options);
+                break;
+            case FileEditsThreadTurnMetadataRecord concrete:
+                JsonSerializer.Serialize(writer, concrete, options);
+                break;
+            case GeneratedImageThreadTurnMetadataRecord concrete:
+                JsonSerializer.Serialize(writer, concrete, options);
+                break;
+            case McpToolCallThreadTurnMetadataRecord concrete:
+                JsonSerializer.Serialize(writer, concrete, options);
+                break;
+            case ReasoningThreadTurnMetadataRecord concrete:
                 JsonSerializer.Serialize(writer, concrete, options);
                 break;
             case SteerThreadTurnMetadataRecord concrete:
                 JsonSerializer.Serialize(writer, concrete, options);
                 break;
             case SteerInlineImageThreadTurnMetadataRecord concrete:
+                JsonSerializer.Serialize(writer, concrete, options);
+                break;
+            case ToolCardThreadTurnMetadataRecord concrete:
                 JsonSerializer.Serialize(writer, concrete, options);
                 break;
             case WebSearchThreadTurnMetadataRecord concrete:

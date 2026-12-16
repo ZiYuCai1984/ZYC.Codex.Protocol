@@ -16,6 +16,13 @@ public class McpToolConfiguredHookHandler : ConfiguredHookHandler
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<ulong?> AdditionalContextLimit { get; set; }
 
+    /// <summary>
+    ///     Request authoritative workspace roots in supported hook events.
+    /// </summary>
+    [JsonPropertyName("includeWorkspaceRoots")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<bool> IncludeWorkspaceRoots { get; set; }
+
     [JsonPropertyName("input")]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]

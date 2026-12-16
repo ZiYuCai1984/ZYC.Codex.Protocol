@@ -36,6 +36,8 @@ public class CodexErrorInfoJsonConverter : JsonConverter<CodexErrorInfo>
             return new CodexErrorInfoCyberPolicy();
         if (root.ValueKind == JsonValueKind.String && root.GetString() == "flexUnavailable")
             return new CodexErrorInfoFlexUnavailable();
+        if (root.ValueKind == JsonValueKind.String && root.GetString() == "gatewaySpendLimitExceeded")
+            return new CodexErrorInfoGatewaySpendLimitExceeded();
         if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("httpConnectionFailed", out var property1))
         {
             try
@@ -143,6 +145,9 @@ public class CodexErrorInfoJsonConverter : JsonConverter<CodexErrorInfo>
                 break;
             case CodexErrorInfoFlexUnavailable concrete:
                 writer.WriteStringValue("flexUnavailable");
+                break;
+            case CodexErrorInfoGatewaySpendLimitExceeded concrete:
+                writer.WriteStringValue("gatewaySpendLimitExceeded");
                 break;
             case HttpConnectionFailedCodexErrorInfo concrete:
                 JsonSerializer.Serialize(writer, concrete, options);

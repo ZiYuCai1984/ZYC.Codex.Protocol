@@ -29,6 +29,13 @@ public class CommandConfiguredHookHandler : ConfiguredHookHandler
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> CommandWindows { get; set; }
 
+    /// <summary>
+    ///     Request authoritative workspace roots in supported hook events.
+    /// </summary>
+    [JsonPropertyName("includeWorkspaceRoots")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<bool> IncludeWorkspaceRoots { get; set; }
+
     [JsonPropertyName("onFailure")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<ConfiguredHookFailurePolicy?> OnFailure { get; set; }
