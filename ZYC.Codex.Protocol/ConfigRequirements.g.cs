@@ -152,4 +152,11 @@ public class ConfigRequirements
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> SqliteHome { get; set; }
 
+    /// <summary>
+    ///     Managed workspace announcements in display order.
+    /// </summary>
+    [JsonPropertyName("workspaceAnnouncements")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<List<WorkspaceAnnouncement>?> WorkspaceAnnouncements { get; set; }
+
 }
